@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi vida">
+<meta name="theme-color" content="#fbf6f1">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Mi nueva vida</title>
+<meta name="claude:search" content="Agenda personal de hábitos para el celular con la rutina de cada día, calendario mensual, hábitos con rachas y puntos, y planes de ejercicio, comida, autocuidado, pareja y hobbies. Se marca cada actividad hecha y se descargan alertas para el calendario. Estilo de app móvil en tonos rosa y lila con barra de pestañas abajo.">
+<style>
+:root{--bg:#fbf6f1;--card:#fff;--ink:#2d2a32;--mute:#8a8290;--line:#eee4dc;--acc:#d96c8a;--acc2:#7a5fb0;--ok:#3fa34d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px;letter-spacing:-.3px}
+header .sub{color:var(--mute);font-size:13px}
+main{padding:12px 14px calc(90px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;border:0;background:none;padding:8px 0 6px;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:22px}
+nav button.on{color:var(--acc)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(60,40,50,.06)}
+.card h2{margin:0 0 8px;font-size:17px}
+.card h3{margin:12px 0 6px;font-size:15px}
+.mute{color:var(--mute);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.daynav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.daynav button,.btn{border:0;background:#fff;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn.primary{background:var(--acc);color:#fff}
+.btn.block{display:block;width:100%;margin-top:8px}
+.ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.ev:last-child{border-bottom:0}
+.ev .time{width:62px;flex:none;font-size:13px;color:var(--mute);padding-top:2px}
+.ev .dot{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.ev .body{flex:1}
+.ev .title{font-weight:600;font-size:15px}
+.ev .note{font-size:13px;color:var(--mute);margin-top:2px}
+.ev.done .title{text-decoration:line-through;color:var(--mute)}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.ev.now{background:#fff6f8;margin:0 -14px;padding:10px 14px}
+.tip{background:linear-gradient(135deg,#f9e1e8,#ece4f7);border-radius:16px;padding:14px;margin-bottom:12px;font-size:15px}
+.prog{height:10px;background:#f1e8e2;border-radius:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:12px;color:var(--mute);padding:4px 0}
+.cal .d{background:#fff;border-radius:10px;padding:6px 0 4px;font-size:15px;min-height:52px}
+.cal .d.o{opacity:.3}
+.cal .d.t{outline:2px solid var(--acc)}
+.cal .d small{display:block;font-size:10px;color:var(--mute)}
+.dots{display:flex;justify-content:center;gap:2px;margin-top:2px}.dots b{width:5px;height:5px;border-radius:50%}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.tabs button{border:0;background:#fff;border-radius:20px;padding:7px 13px;font-size:14px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tabs button.on{background:var(--ink);color:#fff}
+ul.clean{list-style:none;margin:0;padding:0}
+ul.clean li{padding:8px 0;border-bottom:1px solid var(--line)}
+ul.clean li:last-child{border:0}
+.chkrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.chkrow:last-child{border:0}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#f3ece6;color:#6b6070;margin:2px 4px 2px 0}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+.big{font-size:30px;font-weight:700}
+details summary{font-weight:600;padding:4px 0}
+.warn{background:#fff4e0;border-radius:12px;padding:10px;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1 id="ht">Hoy</h1><div class="sub" id="hs"></div></header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-v="hoy" class="on"><span>☀️</span>Hoy</button>
+  <button data-v="cal"><span>📅</span>Calendario</button>
+  <button data-v="hab"><span>✅</span>Hábitos</button>
+  <button data-v="plan"><span>🌱</span>Planes</button>
+  <button data-v="mas"><span>☰</span>Más</button>
+</nav>
+<script>
+// ===== Motor del plan de Naty =====
+var START = '2026-12-10';            // inicio del plan (jueves)
+var CLASSES_END = '2026-12-18';      // última clase
+var HOBBIES_FROM = '2026-12-19';
+var PAYDAYS = [15, 30];
+
+// Horario laboral real (documento). s/e en horas; routes: 'both' | 'am' | null
+var SHIFTS = {
+  '2026-12-07':{s:8,e:18},'2026-12-08':{s:7,e:16},'2026-12-09':{s:8,e:18},'2026-12-10':{s:8,e:18},'2026-12-11':{s:7,e:16},
+  '2026-12-14':{s:8,e:18},'2026-12-15':{s:7,e:16},'2026-12-16':{s:8,e:18},'2026-12-17':{s:9,e:18},'2026-12-18':{s:7,e:14},
+  '2026-12-20':{s:8,e:11,short:true},
+  '2026-12-21':{s:8,e:18},'2026-12-22':{s:7,e:16},'2026-12-23':{s:8,e:18},'2026-12-24':{routesOnly:true},'2026-12-25':{holiday:'Feriado'},
+  '2026-12-28':{s:7,e:16},'2026-12-29':{s:8,e:18},'2026-12-30':{s:7,e:17},'2026-12-31':{routesOnly:true},
+  '2027-01-03':{s:8,e:11,short:true}
+};
+var KNOWN_UNTIL = '2027-01-03';
+var DEFAULT_WEEK = {1:{s:8,e:18},2:{s:7,e:16},3:{s:8,e:18},4:{s:8,e:18},5:{s:7,e:16}}; // estimado
+
+function pad(n){return (n<10?'0':'')+n}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function hm(h){var H=Math.floor(h),M=Math.round((h-H)*60);return pad(H)+':'+pad(M)}
+function fmt12(h){var H=Math.floor(h),M=Math.round((h-H)*60);var ap=H>=12?'pm':'am';var h12=H%12||12;return h12+':'+pad(M)+' '+ap}
+function weekNum(ds){return Math.floor((parse(ds)-parse(START))/864e5/7)+1}
+
+function shiftFor(ds){
+  if (SHIFTS[ds]) return Object.assign({}, SHIFTS[ds]);
+  if (ds <= KNOWN_UNTIL) return {off:true};
+  var dow=parse(ds).getDay();
+  if (DEFAULT_WEEK[dow]) return Object.assign({estimated:true}, DEFAULT_WEEK[dow]);
+  return {off:true};
+}
+
+var EX_PLAN = [
+  {weeks:[1,2], title:'Despertar el cuerpo', walk:10, desc:'Caminata suave de 10 min (en casa, pasillo o alrededor de la cuadra) + 5 min de estiramientos.', strength:null},
+  {weeks:[3,4], title:'Crear base', walk:15, desc:'Caminata de 15 min a paso cómodo.', strength:'Fuerza en casa (2 series x 8): sentadilla a silla, flexiones en pared, elevación de talones, marcha sentada.'},
+  {weeks:[5,8], title:'Más fuerza', walk:25, desc:'Caminata de 25 min; si puedes hablar pero no cantar, vas bien.', strength:'Fuerza (3 series x 10): sentadilla a silla, flexiones en pared o mesa, puente de glúteos, remo con botellas de agua, plancha en pared 20 s.'},
+  {weeks:[9,12], title:'Quemar grasa', walk:30, desc:'Caminata de 30 min con intervalos: 2 min normal + 1 min rápido.', strength:'Fuerza (3 series x 12) + 1 min de "cuerda sin cuerda" (saltitos suaves sin cuerda) si las rodillas se sienten bien.'},
+  {weeks:[13,999], title:'Nuevo nivel', walk:35, desc:'Caminata de 35 min con intervalos. Si ya bajaste peso y no te duelen las rodillas, prueba cuerda real: 10 x 20 s con descansos.', strength:'Fuerza (3 series x 12-15) con banda elástica o mancuernas livianas.'}
+];
+function exFor(w){for(var i=0;i<EX_PLAN.length;i++){var p=EX_PLAN[i];if(w>=p.weeks[0]&&w<=p.weeks[1])return p}return EX_PLAN[0]}
+
+function firstSatOfMonth(y,m){var d=new Date(y,m,1);while(d.getDay()!==6)d=addDays(d,1);return iso(d)}
+function firstSatAfterPay(ds){ // sábado de quincena del mes: primer sábado desde el día 15
+  var d=parse(ds); var x=new Date(d.getFullYear(),d.getMonth(),PAYDAYS[0]); while(x.getDay()!==6)x=addDays(x,1); return iso(x);
+}
+
+// Genera la agenda de un día: [{id,t,end,title,cat,note,alert}]
+function dayPlan(ds){
+  var d=parse(ds), dow=d.getDay(), weekend=(dow===0||dow===6);
+  var w=weekNum(ds), sh=shiftFor(ds), ev=[];
+  var classes = (dow===2||dow===5) && ds<=CLASSES_END;
+  var hob = ds>=HOBBIES_FROM;
+  var working = sh.s!==undefined && !sh.short;
+  var add=function(id,t,end,title,cat,note,alert){ev.push({id:id,t:t,end:end,title:title,cat:cat,note:note||'',alert:alert!==false})};
+  var ex=exFor(w);
+  var sundayChurch = dow===0 && !sh.s;
+
+  // --- Mañana ---
+  var wake = weekend?7:5;
+  if (!weekend && !working && !sh.routesOnly) wake=6.5; // feriados entre semana
+  add('wake',wake,null,'Despertar: vaso de agua y abrir cortinas','salud','Tómate un vaso de agua antes del café.');
+  add('devo',wake+0.17,wake+0.42,'Devocional','fe','Lectura bíblica corta + oración. 15 min.');
+  if (!weekend && (dow===2||dow===5) && (working||sh.routesOnly)) add('desayuno-esposo',5.83,6.33,'Desayuno con mi esposo 💛','pareja','Él sale a las 6:20. Sin celular en la mesa.');
+  else add('desayuno',weekend?7.5:6,null,'Desayuno','comida','Proteína + fruta: huevo, queso o yogur, y una fruta.');
+  if (working || sh.routesOnly) add('rutas-am',6.5,7,'Revisar rutas del día','trabajo','Revisa que no falte nada en la ruta.');
+
+  // --- Trabajo ---
+  if (sh.holiday) add('feriado',9,null,sh.holiday+': descanso','ocio','Día libre: descansa sin culpa.',false);
+  if (sh.s!==undefined){
+    add('trabajo',sh.s,sh.e,(sh.short?'Trabajo (3 h, confirma la hora)':'Turno de trabajo')+(dow===4&&!sh.short?' · oficina':'')+(sh.estimated?' (estimado)':''),'trabajo',
+      dow===4?'Día de oficina: los pasos del traslado cuentan como tu caminata.':'Cada hora: levántate 2 min, estira y toma agua.',true);
+    if (!sh.short){
+      add('almuerzo',12.5,13,'Almuerzo lejos de la pantalla','comida','Mitad verduras, un cuarto proteína, un cuarto arroz/papa/tortilla.');
+      add('agua-1',10,null,'Agua: segundo vaso','salud','',false);
+      add('merienda',15.5,null,'Merienda + agua','comida','Fruta, maní (un puñito) o yogur.',false);
+    }
+  }
+  if (sh.routesOnly) add('rutas-revision',7,9,'Revisión de rutas (solo mañana)','trabajo','');
+
+  // --- Ejercicio ---
+  if (working && dow!==4){
+    var et = sh.e<=16 ? sh.e+0.25 : (classes? 17 : 18.08);
+    if (classes) et = sh.e+0.25;
+    add('caminar',et,et+ex.walk/60,'Caminar '+ex.walk+' min','ejercicio',ex.desc);
+    if (ex.strength && (dow===1||dow===3||dow===5)) add('fuerza',et+ex.walk/60,et+ex.walk/60+0.25,'Fuerza 15 min','ejercicio',ex.strength,false);
+  } else if (dow===4 && working){
+    add('caminar',sh.e+0.1,null,'Caminata del traslado (oficina)','ejercicio','Bájate una parada antes o camina 10 min extra si puedes.',false);
+  } else if (dow===6){
+    add('caminar',8,8+ex.walk/60,'Caminata de sábado ('+ex.walk+' min)','ejercicio',ex.desc);
+    if (ex.strength) add('fuerza',8+ex.walk/60,8+ex.walk/60+0.25,'Fuerza 15 min','ejercicio',ex.strength,false);
+  } else if (!weekend || (dow===0 && !sundayChurch)){
+    var wt = sh.short ? sh.e+0.25 : (sh.routesOnly ? 9.5 : 9);
+    add('caminar',wt,wt+ex.walk/60,'Caminar '+ex.walk+' min','ejercicio',ex.desc);
+  }
+
+  // --- Tarde/noche entre semana ---
+  if (!weekend){
+    if (classes){
+      add('cena-temprano',17.25,17.6,'Cena ligera antes de clase','comida','Algo listo del meal prep.');
+      if (working) add('rutas-pm',17.6,18,'Ordenar ruta (antes de clase)','trabajo','Hoy hazlo antes de clase.');
+      add('clase',18,21,'Clase','estudio','¡Ya casi terminas! Última clase: 18 de diciembre.');
+    } else {
+      if (working) add('rutas-pm',18.5,19,'Hacer y ordenar la ruta','trabajo','Pon alarma de cierre: a las 7:00 pm se apaga la compu.');
+      if (dow===3){
+        add('pareja-miercoles',19.25,21,'Noche de pareja 💛','pareja','Cena juntos. Busca una idea en la sección Pareja.');
+      } else {
+        add('cena',19,19.5,'Cena','comida','Ligera: proteína + verduras.');
+        if (hob && (dow===1||dow===4)) add('ingles',19.5,20.5,'Open English (1 h)','estudio','Clase o lección del día.');
+        else if (hob && (dow===2||dow===5)) add('hobby',19.5,20.5,'Hobby: '+(dow===2?'pintar o rompecabezas':'canto por YouTube o sudoku'),'ocio','Tiempo para ti, sin trabajo.');
+        else if (!hob) add('repaso',19.5,20.25,'Repasar / tareas de la U','estudio','Recta final.',false);
+        add('lectura',20.5,20.83,'Lectura 20 min (crecimiento personal)','estudio','Un capítulo corto de tu libro.',false);
+      }
+    }
+  }
+
+  // --- Fin de semana ---
+  if (dow===6){
+    var deep = ['2027-03','2027-06','2027-09','2027-12'].indexOf(ds.slice(0,7))>=0 && firstSatOfMonth(d.getFullYear(),d.getMonth())===ds;
+    if (deep) add('limpieza-profunda',9,13,'Limpieza profunda trimestral','hogar','Closets, refri, ventanas, debajo de muebles, colchón. Pide ayuda a tu esposo.');
+    else add('limpieza',9,11,'Limpieza de casa + lavar ropa','hogar','Pon una lavadora al empezar. Música alegre.');
+    if (hob) add('ingles',11.25,12.25,'Open English (1 h)','estudio','');
+    add('almuerzo',12.5,13.25,'Almuerzo','comida','');
+    add('mealprep',14,16,'Compras + preparar comida de la semana','comida','Usa la lista de compras de la app. Cocina proteínas, arroz/granos y corta verduras.');
+    if (ds===firstSatAfterPay(ds)) add('familia',16.5,20,'Visita a familia o amigos (quincena)','familia','Mamá, papá o amigos. Ya cobraste: puedes salir tranquila.');
+    else if (hob) add('hobby',16.5,18.5,'Hobby o cafetería nueva ☕','ocio','Pintar, rompecabezas, crucigrama o conocer una cafetería cerca.');
+    if (ds!==firstSatAfterPay(ds)) add('cena',19,19.75,'Cena','comida','');
+  }
+  if (dow===0){
+    if (sundayChurch){
+      add('iglesia-salir',8,null,'Salir a la iglesia (bus)','fe','Prepara la ropa desde el sábado en la noche.');
+      add('iglesia',10,13,'Culto','fe','');
+      add('pareja-domingo',13.5,17,'Tiempo en pareja 💛','pareja','Almuerzo juntos y una actividad de la sección Pareja.');
+    } else {
+      add('pareja-domingo',14,17,'Tiempo en pareja 💛','pareja','Hoy trabajas: aprovechen la tarde.');
+    }
+    add('finanzas',17.5,18.5,'Finanzas: presupuesto de la semana','finanzas','Revisa gastos, ordena pagos y define el presupuesto de la próxima semana.');
+    add('lectura',20,20.33,'Lectura 20 min','estudio','',false);
+    add('planear',20.5,20.75,'Revisar la semana en la app','salud','Mira tu calendario y prepara la ropa del lunes.',false);
+  }
+
+  // --- Autocuidado progresivo ---
+  var nightStart = weekend ? 21.5 : (classes ? 21.15 : 21);
+  var rutina = 'Desmaquillarme';
+  if (w>=2) rutina='Desmaquillarme y bañarme';
+  if (w>=3) rutina+=' + 3 min de papada';
+  add('noche-cuidado',nightStart,nightStart+0.4,rutina,'autocuidado','Deja el desmaquillante junto al lavamanos: así no hay excusa.');
+  if (w>=4 && dow===0) add('mascarilla',19,19.33,'Mascarilla facial','autocuidado','Mientras lees o ves algo.',false);
+  if (w>=5 && dow===6 && w%2===1) add('depilacion',18.5,19,'Depilar piernas','autocuidado','',false);
+  if (w>=6 && dow===0 && d.getDate()<=7) add('pedicure',16,17,'Pedicure en casa','autocuidado','Remojar, limar, hidratar y pintar.',false);
+  var sleep = weekend?23:22;
+  add('gratitud',sleep-0.25,null,'Gratitud a Dios: 3 cosas buenas de hoy','fe','');
+  add('dormir',sleep,null,'A dormir 😴 (celular lejos de la cama)','salud','Dormir bien baja el antojo de azúcar.');
+
+  // Pago
+  if (PAYDAYS.indexOf(d.getDate())>=0 || (d.getMonth()===1 && d.getDate()===28 && PAYDAYS.indexOf(30)>=0))
+    add('quincena',12,null,'Quincena: separa ahorro y pagos primero','finanzas','Ahorra antes de gastar, aunque sea poquito.');
+
+  ev.sort(function(a,b){return a.t-b.t});
+  return ev;
+}
+
+
+var CATS = {
+  salud:{n:'Salud',c:'#2a9d8f',i:'💧'}, fe:{n:'Fe',c:'#8e6cc4',i:'🙏'}, pareja:{n:'Pareja',c:'#e76f8a',i:'💛'},
+  comida:{n:'Comida',c:'#e9a23b',i:'🥗'}, trabajo:{n:'Trabajo',c:'#5b7aa8',i:'💼'}, ejercicio:{n:'Ejercicio',c:'#3fa34d',i:'🚶‍♀️'},
+  estudio:{n:'Estudio',c:'#3d8bd4',i:'📚'}, ocio:{n:'Hobbies',c:'#f08c4a',i:'🎨'}, autocuidado:{n:'Autocuidado',c:'#d16ba5',i:'🧖‍♀️'},
+  hogar:{n:'Hogar',c:'#7f8c6b',i:'🏠'}, finanzas:{n:'Finanzas',c:'#2f7d6d',i:'💰'}, familia:{n:'Familia',c:'#c26a3d',i:'👨‍👩‍👧'}
+};
+
+var HABITS = [
+  {id:'agua',t:'6 vasos de agua',i:'💧'},
+  {id:'mover',t:'Caminé o hice mi ejercicio',i:'🚶‍♀️'},
+  {id:'verduras',t:'Verduras en almuerzo y cena',i:'🥦'},
+  {id:'azucar',t:'Sin refresco ni dulces',i:'🚫'},
+  {id:'devo',t:'Devocional',i:'📖'},
+  {id:'gratitud',t:'Gratitud antes de dormir',i:'🙏'},
+  {id:'desmaq',t:'Me desmaquillé',i:'🧼'},
+  {id:'banio',t:'Me bañé antes de dormir',i:'🚿',from:2},
+  {id:'papada',t:'Ejercicios de papada',i:'😊',from:3},
+  {id:'dormir',t:'A la cama a tiempo',i:'😴'},
+  {id:'pausas',t:'Pausas activas en el trabajo',i:'⏱️'}
+];
+
+var REWARDS = [
+  {p:30,t:'Un café especial en casa con algo rico (porción pequeña)'},
+  {p:60,t:'Una mascarilla nueva o un esmalte bonito'},
+  {p:100,t:'Conocer una cafetería nueva ☕'},
+  {p:160,t:'Un rompecabezas nuevo'},
+  {p:230,t:'Un libro que quieras leer'},
+  {p:320,t:'Pinturas o lienzo nuevo 🎨'},
+  {p:420,t:'Ropa de ejercicio cómoda o tenis nuevos'},
+  {p:550,t:'Una salida especial con tu esposo'},
+  {p:700,t:'Un día de spa casero completo o pedicure en salón'}
+];
+
+var TIPS = [
+  'Pequeños pasos: hoy solo tienes que cumplir lo de hoy.',
+  'Si fallas un día, no pasa nada. La regla es: nunca fallar dos días seguidos.',
+  'Deja la ropa de caminar lista y a la vista. Lo que ves, lo haces.',
+  'Sirve la comida en plato más pequeño: la porción se ve completa.',
+  'Antes de comer algo dulce, toma un vaso de agua y espera 10 minutos.',
+  'El azúcar sube menos si comes primero las verduras, luego la proteína y al final el arroz.',
+  'Cada hora de teletrabajo: levántate, camina 2 minutos y estírate.',
+  'Una caminata de 10 minutos después de comer ayuda a controlar el azúcar.',
+  'Pon el celular a cargar fuera del cuarto: dormirás mejor.',
+  'El estrés sube la presión: 4 respiraciones lentas antes de una reunión difícil.',
+  'Bajar 0.5 a 1 kg por semana es un ritmo sano y que se mantiene.',
+  'Celebra cada 5 kg menos con una recompensa que no sea comida.',
+  'La sal en exceso sube la presión: sazona con limón, ajo, culantro y especias.',
+  'Mide tu cintura cada mes: a veces bajan centímetros antes que kilos.',
+  'Tu esposo es tu equipo: cuéntale tu meta de la semana.',
+  'Duerme 7 horas o más: el cansancio aumenta el hambre al día siguiente.',
+  'Los jueves de oficina son tu "día de pasos": sube escaleras cuando puedas.',
+  'Agradecer cada noche entrena la mente para ver lo bueno.',
+  'Haz la cama al levantarte: es tu primera victoria del día.',
+  'Planea la semana el domingo y la semana te va a costar menos.'
+];
+
+var EX_LIB = [
+  {n:'Sentadilla a silla',d:'Siéntate y levántate de una silla sin usar las manos (o con ayuda al inicio). Rodillas hacia afuera, peso en talones.'},
+  {n:'Flexiones en pared',d:'Manos en la pared a la altura del pecho, dobla codos y empuja. Cuando sea fácil, usa una mesa firme.'},
+  {n:'Elevación de talones',d:'De pie, apoyada en una silla, sube a puntillas y baja lento. Fortalece pantorrillas y circulación.'},
+  {n:'Marcha sentada',d:'Sentada, sube rodillas alternando 1 minuto. Ideal entre reuniones.'},
+  {n:'Puente de glúteos',d:'Acostada boca arriba, rodillas dobladas, sube la cadera apretando glúteos 2 s y baja.'},
+  {n:'Remo con botellas',d:'Botellas de agua o galones con un poco de agua. Inclínate un poco y lleva los codos hacia atrás.'},
+  {n:'Plancha en pared',d:'Antebrazos en la pared, cuerpo recto, abdomen firme 20 a 30 s.'},
+  {n:'Papada 1: mirar al techo',d:'Sentada, mira al techo y lleva el labio inferior sobre el superior. 10 s x 10.'},
+  {n:'Papada 2: beso al techo',d:'Mira al techo y haz como si dieras un beso. 10 s x 10.'},
+  {n:'Papada 3: lengua al paladar',d:'Presiona la lengua contra el paladar 10 s mientras mantienes la boca cerrada. x 10.'},
+  {n:'Estiramientos de la mañana',d:'Cuello en círculos, hombros atrás, brazos arriba, inclinaciones laterales, tocar rodillas. 5 min.'},
+  {n:'¿Y la cuerda?',d:'Saltar cuerda tiene alto impacto en rodillas. La dejamos para el mes 4, cuando tu cuerpo ya tenga fuerza y hayas bajado peso. Antes probamos saltitos suaves sin cuerda.'}
+];
+
+var MENU = {
+  idea:'Plato del método: mitad verduras, un cuarto proteína, un cuarto carbohidrato. Agua, café sin azúcar o té.',
+  desayunos:['Huevos revueltos con tomate y cebolla + 1 tortilla o pan integral + fruta','Avena cocida con canela y banano (sin azúcar)','Yogur natural con fruta picada y un puñito de maní','Gallo pinto (porción de 1 taza) + huevo + aguacate','Tostada integral con queso blanco y tomate + papaya'],
+  almuerzos:['Pollo a la plancha + arroz (½ taza) + ensalada grande','Carne en salsa de tomate + frijoles + vegetales salteados','Pescado al horno con limón + puré de papa pequeño + ensalada','Picadillo de chayote o papa con carne molida + tortilla','Sopa de pollo con verduras (más verdura que papa)'],
+  cenas:['Omelette de espinaca y queso + ensalada','Tortilla con pollo desmechado y repollo (tipo taco)','Atún con limón, tomate, pepino y aguacate','Sopa de verduras + huevo duro','Pollo con vegetales al sartén'],
+  meriendas:['Fruta','Maní o almendras (un puñito)','Yogur natural','Zanahoria y pepino con limón','Huevo duro']
+};
+
+var RECETAS = [
+  {n:'Pollo desmechado de la semana',t:'Base del meal prep',ing:'1 kg pechuga, cebolla, chile dulce, ajo, tomate, culantro, sal',p:'Cocina el pollo con cebolla y ajo 25 min. Desmecha. Sofríe tomate, chile y cebolla, agrega el pollo y culantro. Dura 4 días en refri. Sirve en tacos, con arroz o en ensalada.'},
+  {n:'Picadillo de chayote',t:'Barato y ligero',ing:'3 chayotes, 300 g carne molida, cebolla, ajo, chile dulce, culantro',p:'Dora la carne con cebolla y ajo, agrega chayote en cubitos y chile, tapa 15 min. Culantro al final.'},
+  {n:'Bowl de atún',t:'Cena en 5 minutos',ing:'1 lata de atún en agua, tomate, pepino, aguacate, limón',p:'Pica todo, mezcla con limón, sal y pimienta. Come sola o con 1 tortilla.'},
+  {n:'Omelette de espinaca',t:'Desayuno o cena',ing:'2 huevos, espinaca, cebolla, queso blanco',p:'Saltea espinaca y cebolla, agrega huevos batidos, queso y dobla.'},
+  {n:'Sopa de verduras rendidora',t:'Para 4 días',ing:'Zanahoria, ayote, chayote, repollo, apio, 1 papa, consomé bajo en sal o hueso de pollo',p:'Hierve todo 30 min. Guarda en porciones. Agrégale huevo o pollo al servir.'},
+  {n:'Avena overnight',t:'Desayuno listo',ing:'½ taza avena, ½ taza leche, ½ taza yogur, canela, fruta',p:'Mezcla en un frasco la noche anterior. En la mañana agrega fruta.'},
+  {n:'Pollo al horno con limón',t:'Domingo especial',ing:'Muslos sin piel, limón, ajo, orégano, vegetales',p:'Marina 30 min. Hornea 40 min a 200°C con vegetales alrededor.'},
+  {n:'Ensalada base de la semana',t:'Meal prep',ing:'Repollo, lechuga, zanahoria rallada, pepino, tomate (aparte)',p:'Lava y corta todo, guarda en recipiente con papel toalla. Dura 5 días. El tomate córtalo el día.'}
+];
+
+var COMPRAS = ['Huevos (30)','Pechuga de pollo 1-1.5 kg','Carne molida 500 g','Atún en agua (3 latas)','Queso blanco','Yogur natural','Leche','Avena','Frijoles','Arroz','Tortillas o pan integral','Papa (pocas)','Chayote','Zanahoria','Repollo','Lechuga o espinaca','Tomate','Pepino','Cebolla, ajo, chile dulce, culantro','Limones','Banano','Papaya o piña','Manzanas','Aguacate','Maní natural','Café / té'];
+
+var PAREJA = {
+  casa:['Noche de cine con palomitas caseras y cobija','Cocinar juntos una receta nueva','Cena con velas en la mesa (sin celulares)','Noche de juegos de mesa o cartas','Pintar juntos (cada uno pinta al otro 😄)','Armar un rompecabezas juntos','Karaoke en casa con YouTube','Picnic en la sala o en el balcón','Preguntas para conocerse más (36 preguntas)','Escribirse una carta y leerla en voz alta','Ver fotos viejas y contar recuerdos','Masajes de pies con música relajante','Orar juntos y escribir metas de pareja','Bailar en la cocina su canción favorita'],
+  fuera:['Caminata al atardecer por el barrio','Conocer una cafetería nueva cerca','Ir a un parque con un termo de café','Ir juntos a la feria del agricultor','Helado o batido en un lugar nuevo','Visitar un museo o galería gratuita','Ver un amanecer juntos','Paseo en bus a un centro o pueblo cercano'],
+  intermedio:['Cena en un restaurante especial (Uber corto)','Cine en sala','Clase de cocina o de baile para parejas','Concierto o evento de la iglesia','Pasar un día en un hotel o termal cercano','Tour de un día en bus a la playa o montaña']
+};
+
+var HOBBIES = [
+  {n:'Pintar',i:'🎨',ideas:['Acuarela: 15 min de pintura libre','Pinta una taza de café de alguna cafetería que visitaste','Reto de 30 días: un dibujo pequeño diario','Tutoriales de pintura para principiantes en YouTube']},
+  {n:'Rompecabezas',i:'🧩',ideas:['Ten uno "en curso" en una mesa','Empieza por los bordes, 20 min por noche','Hazlo con tu esposo los miércoles']},
+  {n:'Lectura',i:'📚',ideas:['Psicología y crecimiento personal: 20 min, 3 veces por semana','Ideas: "Hábitos atómicos" (James Clear), "Los 5 lenguajes del amor" (Gary Chapman), "Inteligencia emocional" (Daniel Goleman), "El poder del ahora" (Eckhart Tolle)','Anota una frase que te guste de cada capítulo']},
+  {n:'Crucigramas y sudoku',i:'🔢',ideas:['Uno en vez de redes sociales antes de dormir','Mantienen la mente activa']},
+  {n:'Cafeterías nuevas',i:'☕',ideas:['Una al mes, de recompensa','Lleva libro o cuaderno de dibujo','Pide algo sin azúcar o compártelo']},
+  {n:'Canto',i:'🎤',ideas:['15 min, 2 veces por semana','Busca en YouTube: "clases de canto para principiantes", "respiración diafragmática", "calentamiento vocal"','Grábate una vez al mes para ver tu avance']}
+];
+
+var FINANZAS = ['Anotar lo que gasté esta semana','Comparar con el presupuesto','Revisar pagos que vienen (servicios, tarjetas, préstamos)','Separar el ahorro primero en la quincena','Definir el monto para comida de la semana','Definir el monto para salidas y transporte (Uber/bus)','Ver si este mes toca visita a familia y apartar el dinero','Una meta de ahorro a la vista: ¿cuánto llevo?'];
+
+var HOGAR = {
+  semanal:['Lavar y tender ropa','Barrer y trapear','Limpiar baño','Limpiar cocina y refri por encima','Cambiar sábanas','Sacar basura y reciclaje','Ordenar 10 minutos el cuarto'],
+  diario:['Hacer la cama','Lavar los platos de la cena','5 minutos de orden antes de dormir'],
+  profunda:['Closets y ropa que ya no uso','Refri y despensa por dentro','Ventanas y cortinas','Debajo de los muebles','Colchón y almohadas','Paredes, puertas y apagadores','Organizar papeles y documentos']
+};
+
+var AREAS = [
+  ['Cuidado personal y salud física','Ejercicio progresivo, comida, sueño de 7 h, rutina de noche, chequeo médico de glucosa y presión.'],
+  ['Bienestar emocional y salud mental','Gratitud diaria, lectura de crecimiento personal, respiración ante el estrés, recompensas.'],
+  ['Pareja y vida amorosa','Desayuno mar y vie, noche de miércoles, tiempo el fin de semana, banco de ideas.'],
+  ['Familia','Visita a familia en el fin de semana de quincena, una vez al mes.'],
+  ['Vida social y amistades','Amigos en la visita mensual, cafeterías nuevas, comunidad de la iglesia.'],
+  ['Trabajo y desarrollo profesional','Turnos claros, rutas con hora de cierre a las 7 pm, pausas activas.'],
+  ['Educación y crecimiento intelectual','Terminar el periodo el 18 dic, Open English 3 h por semana, retomo en mayo.'],
+  ['Recreación y hobbies','Pintar, rompecabezas, canto, sudoku y cafeterías desde el 19 dic.'],
+  ['Finanzas','Presupuesto cada domingo, ahorro primero en quincena (15 y 30).'],
+  ['Espiritualidad y propósito','Devocional, gratitud, culto los domingos libres.'],
+  ['Hogar y entorno','Limpieza y ropa los sábados, limpieza profunda cada 3 meses.'],
+  ['Desarrollo personal e identidad','Metas del mes, disciplina con pequeños pasos, diario de logros.']
+];
+
+var DOT_IDS=['iglesia','pareja-miercoles','pareja-domingo','desayuno-esposo','familia','clase','ingles','hobby','limpieza','limpieza-profunda','finanzas','mealprep'];
+var DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var KEY='naty-app-v1';
+var S=JSON.parse(localStorage.getItem(KEY)||'{}');
+['done','hab','checks'].forEach(function(k){S[k]=S[k]||{}});S.weights=S.weights||[];
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+var today=iso(new Date());
+var cur=today, view='hoy', sub={plan:'ejercicio',mas:'progreso'}, calMonth=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function longDate(ds){var d=parse(ds);return DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]}
+function points(){var p=0;for(var d in S.hab)for(var k in S.hab[d])if(S.hab[d][k])p++;for(var d2 in S.done)for(var k2 in S.done[d2])if(S.done[d2][k2])p++;return p}
+function setHead(t,s){document.getElementById('ht').textContent=t;document.getElementById('hs').textContent=s||''}
+function tipFor(ds){var n=Math.floor(parse(ds)/864e5);return TIPS[((n%TIPS.length)+TIPS.length)%TIPS.length]}
+function habitStreak(){var n=0,d=new Date();var key=iso(d);var c=function(k){var h=S.hab[k]||{};var t=0;for(var x in h)if(h[x])t++;return t>=4};if(!c(key))d=addDays(d,-1);while(c(iso(d))){n++;d=addDays(d,-1)}return n}
+
+function vHoy(){
+  var w=weekNum(cur), ev=dayPlan(cur), done=S.done[cur]||{}, sh=shiftFor(cur);
+  setHead(cur===today?'Hoy':DIAS[parse(cur).getDay()].replace(/^./,function(c){return c.toUpperCase()}), longDate(cur)+(w>=1?' · semana '+w+' del plan':''));
+  var nd=ev.filter(function(e){return done[e.id]}).length;
+  var nowH=new Date().getHours()+new Date().getMinutes()/60, nowId=null;
+  if(cur===today)for(var i=0;i<ev.length;i++){if(ev[i].t<=nowH)nowId=ev[i].id}
+  var h='<div class="daynav"><button onclick="go(-1)">‹</button><button onclick="cur=today;render()">Hoy</button><button onclick="go(1)">›</button></div>';
+  h+='<div class="tip">💡 '+esc(tipFor(cur))+'</div>';
+  h+='<div class="card"><div class="row" style="justify-content:space-between"><b>'+nd+' de '+ev.length+' hechas</b><span class="mute">⭐ '+points()+' puntos</span></div><div class="prog" style="margin-top:8px"><i style="width:'+(ev.length?nd/ev.length*100:0)+'%"></i></div>';
+  if(sh.estimated)h+='<div class="warn">Horario de trabajo estimado. Cuando tengas el de este mes, pásamelo y lo actualizo.</div>';
+  h+='</div><div class="card">';
+  ev.forEach(function(e){var c=CATS[e.cat]||{c:'#999',i:''};
+    h+='<div class="ev'+(done[e.id]?' done':'')+(e.id===nowId?' now':'')+'"><div class="time">'+fmt12(e.t)+(e.end?'<br><span style="font-size:11px">a '+fmt12(e.end)+'</span>':'')+'</div><div class="dot" style="background:'+c.c+'"></div><div class="body"><div class="title">'+c.i+' '+esc(e.title)+'</div>'+(e.note?'<div class="note">'+esc(e.note)+'</div>':'')+'</div><div class="chk'+(done[e.id]?' on':'')+'" onclick="tog(\''+e.id+'\')">✓</div></div>'});
+  return h+'</div>';
+}
+function go(n){cur=iso(addDays(parse(cur),n));render()}
+function tog(id){S.done[cur]=S.done[cur]||{};S.done[cur][id]=!S.done[cur][id];save();render()}
+
+function vCal(){
+  var base=calMonth||parse(cur);var y=base.getFullYear(),m=base.getMonth();
+  setHead('Calendario',MESES[m]+' '+y);
+  var h='<div class="daynav"><button onclick="cm(-1)">‹</button><b>'+MESES[m].replace(/^./,function(c){return c.toUpperCase()})+' '+y+'</b><button onclick="cm(1)">›</button></div><div class="card"><div class="cal">';
+  ['L','M','M','J','V','S','D'].forEach(function(x){h+='<div class="h">'+x+'</div>'});
+  var first=new Date(y,m,1),off=(first.getDay()+6)%7,d=addDays(first,-off);
+  for(var i=0;i<42;i++){var ds=iso(d),sh=shiftFor(ds),ev=ds<START?[]:dayPlan(ds);var cats={};ev.forEach(function(e){if(DOT_IDS.indexOf(e.id)>=0)cats[e.cat]=1});
+    var lab=ds<START?'':sh.holiday?'Feriado':sh.routesOnly?'Rutas':sh.s!==undefined?(sh.short?'3 h':sh.s+'-'+(sh.e>12?sh.e-12:sh.e)):'Libre';
+    h+='<div class="d'+(d.getMonth()!==m?' o':'')+(ds===today?' t':'')+'" onclick="cur=\''+ds+'\';show(\'hoy\')">'+d.getDate()+'<small>'+lab+'</small><div class="dots">';
+    for(var c in cats)h+='<b style="background:'+CATS[c].c+'"></b>';h+='</div></div>';d=addDays(d,1)}
+  h+='</div></div><div class="card"><h2>Leyenda</h2>';
+  ['pareja','fe','familia','estudio','hogar','ocio'].forEach(function(c){h+='<span class="pill"><b style="color:'+CATS[c].c+'">●</b> '+CATS[c].n+'</span>'});
+  h+='<p class="mute">Los puntos marcan iglesia, pareja, familia, clases e inglés, hobbies, limpieza, comida y finanzas. Debajo del número ves tu turno. Toca un día para ver su agenda.</p></div>';
+  h+='<div class="card"><h2>Fechas importantes</h2><ul class="clean"><li>18 dic · Última clase 🎓</li><li>19 dic · Empiezan hobbies, inglés y cafeterías</li><li>24 y 31 dic · Solo revisión de rutas en la mañana</li><li>25 dic · Feriado</li><li>15 y 30 · Quincena</li><li>Sábado 6 mar 2027 · Primera limpieza profunda</li><li>Mayo 2027 · Retomas clases</li></ul></div>';
+  return h;
+}
+function cm(n){var b=calMonth||parse(cur);calMonth=new Date(b.getFullYear(),b.getMonth()+n,1);render()}
+
+function vHab(){
+  setHead('Hábitos','Marca lo que lograste hoy');var w=weekNum(today),h=S.hab[today]||{},n=0,tot=0;
+  var hb=HABITS.filter(function(x){return !x.from||w>=x.from});
+  var s='<div class="card"><div class="row" style="justify-content:space-between"><div><div class="big">🔥 '+habitStreak()+'</div><div class="mute">días seguidos con 4+ hábitos</div></div><div style="text-align:right"><div class="big">⭐ '+points()+'</div><div class="mute">puntos</div></div></div></div><div class="card"><h2>Hoy</h2>';
+  hb.forEach(function(x){tot++;if(h[x.id])n++;s+='<div class="chkrow"><div class="chk'+(h[x.id]?' on':'')+'" onclick="th(\''+x.id+'\')">✓</div><div>'+x.i+' '+esc(x.t)+'</div></div>'});
+  s+='</div>';
+  // semana
+  s+='<div class="card"><h2>Últimos 7 días</h2><div class="cal">';
+  for(var i=6;i>=0;i--){var ds=iso(addDays(new Date(),-i)),hh=S.hab[ds]||{},c=0;for(var k in hh)if(hh[k])c++;s+='<div class="d"><small>'+DIAS[parse(ds).getDay()].slice(0,3)+'</small>'+(c>=4?'🌸':c>0?'🌱':'·')+'<small>'+c+'</small></div>'}
+  s+='</div></div>';
+  var p=points(),next=REWARDS.filter(function(r){return r.p>p})[0];
+  s+='<div class="card"><h2>🎁 Recompensas</h2>';
+  if(next)s+='<p>Te faltan <b>'+(next.p-p)+'</b> puntos para: <b>'+esc(next.t)+'</b></p><div class="prog"><i style="width:'+Math.min(100,p/next.p*100)+'%"></i></div>';
+  s+='<ul class="clean" style="margin-top:8px">';REWARDS.forEach(function(r){s+='<li>'+(p>=r.p?'✅':'🔒')+' '+r.p+' pts · '+esc(r.t)+'</li>'});
+  return s+'</ul><p class="mute">Cada hábito o actividad marcada suma 1 punto. Las recompensas nunca son comida dulce 😉</p></div>';
+}
+function th(id){S.hab[today]=S.hab[today]||{};S.hab[today][id]=!S.hab[today][id];save();render()}
+
+function ck(key,item){S.checks[key]=S.checks[key]||{};S.checks[key][item]=!S.checks[key][item];save();render()}
+function checklist(key,items){var c=S.checks[key]||{},h='';items.forEach(function(x,i){h+='<div class="chkrow"><div class="chk'+(c[i]?' on':'')+'" onclick="ck(\''+key+'\','+i+')">✓</div><div>'+esc(x)+'</div></div>'});return h}
+function weekKey(){var d=parse(today);d=addDays(d,-((d.getDay()+6)%7));return iso(d)}
+function tabs(name,list){var h='<div class="tabs">';list.forEach(function(t){h+='<button class="'+(sub[name]===t[0]?'on':'')+'" onclick="sub.'+name+'=\''+t[0]+'\';render()">'+t[1]+'</button>'});return h+'</div>'}
+
+function vPlan(){
+  setHead('Planes','Ejercicio, comida, autocuidado, pareja y hobbies');
+  var h=tabs('plan',[['ejercicio','🚶‍♀️ Ejercicio'],['comida','🥗 Comida'],['cuidado','🧖‍♀️ Autocuidado'],['pareja','💛 Pareja'],['hobbies','🎨 Hobbies']]);
+  var w=Math.max(1,weekNum(today)),s=sub.plan;
+  if(s==='ejercicio'){
+    h+='<div class="card"><h2>Tu semana '+w+'</h2>';var cur2=null;EX_PLAN.forEach(function(p){if(w>=p.weeks[0]&&w<=p.weeks[1])cur2=p});
+    h+='<p><b>'+esc(cur2.title)+'</b></p><p>'+esc(cur2.desc)+'</p>'+(cur2.strength?'<p>💪 Lunes, miércoles y viernes: '+esc(cur2.strength)+'</p>':'')+'</div><div class="card"><h2>Plan de 12 semanas</h2><ul class="clean">';
+    EX_PLAN.forEach(function(p){h+='<li><b>Semanas '+p.weeks[0]+(p.weeks[1]<999?'–'+p.weeks[1]:'+')+': '+esc(p.title)+'</b><div class="mute">'+esc(p.desc)+(p.strength?' '+esc(p.strength):'')+'</div></li>'});
+    h+='</ul></div><div class="card"><h2>Cómo se hace</h2>';EX_LIB.forEach(function(e){h+='<details><summary>'+esc(e.n)+'</summary><p class="mute">'+esc(e.d)+'</p></details>'});
+    h+='<div class="warn">Antes de subir la intensidad, hazte un chequeo de glucosa y presión. Si sientes mareo, dolor en el pecho o en las rodillas, para y consulta.</div></div>';
+  } else if(s==='comida'){
+    h+='<div class="card"><h2>La idea</h2><p>'+esc(MENU.idea)+'</p><p class="mute">Meta sana: bajar de 0.5 a 1 kg por semana. Sin dietas extremas.</p></div>';
+    [['desayunos','Desayunos'],['almuerzos','Almuerzos'],['cenas','Cenas'],['meriendas','Meriendas']].forEach(function(k){h+='<div class="card"><h2>'+k[1]+'</h2><ul class="clean">';MENU[k[0]].forEach(function(x){h+='<li>'+esc(x)+'</li>'});h+='</ul></div>'});
+    h+='<div class="card"><h2>Recetas</h2>';RECETAS.forEach(function(r){h+='<details><summary>'+esc(r.n)+' <span class="pill">'+esc(r.t)+'</span></summary><p><b>Ingredientes:</b> '+esc(r.ing)+'</p><p>'+esc(r.p)+'</p></details>'});h+='</div>';
+    h+='<div class="card"><h2>🛒 Lista de compras (semana)</h2>'+checklist('compras-'+weekKey(),COMPRAS)+'</div>';
+  } else if(s==='cuidado'){
+    var steps=[[1,'Desmaquillarme cada noche'],[2,'Bañarme antes de dormir'],[3,'3 min de ejercicios de papada'],[4,'Mascarilla los domingos'],[5,'Depilar piernas cada 2 sábados'],[6,'Pedicure el primer domingo del mes']];
+    h+='<div class="card"><h2>Un paso nuevo por semana</h2><p class="mute">Así no te abrumas: cada semana se suma uno, y la app lo pone en tu agenda.</p><ul class="clean">';
+    steps.forEach(function(x){h+='<li>'+(w>=x[0]?'✅':'⏳')+' Semana '+x[0]+': '+esc(x[1])+'</li>'});
+    h+='</ul></div><div class="card"><h2>Trucos para no saltarlo</h2><ul class="clean"><li>Deja el desmaquillante y algodones junto al lavamanos.</li><li>Báñate apenas termina tu día, antes de sentarte en el sillón.</li><li>Haz la papada mientras te lavas los dientes.</li><li>Mascarilla mientras lees los domingos.</li></ul></div>';
+  } else if(s==='pareja'){
+    h+='<div class="card"><h2>Sus tiempos fijos</h2><ul class="clean"><li>💛 Martes y viernes: desayuno antes de las 6:20 am</li><li>💛 Miércoles en la noche: su noche</li><li>💛 Domingo después de la iglesia (o sábado)</li></ul><button class="btn primary block" onclick="idea()">🎲 Dame una idea al azar</button><p id="idea" style="font-weight:600;text-align:center"></p></div>';
+    [['casa','En casa (costo bajo)'],['fuera','Fuera y cerca (bus, caminando o Uber corto)'],['intermedio','Costo intermedio (de vez en cuando)']].forEach(function(k){h+='<div class="card"><h2>'+k[1]+'</h2><ul class="clean">';PAREJA[k[0]].forEach(function(x){h+='<li>'+esc(x)+'</li>'});h+='</ul></div>'});
+  } else {
+    h+='<div class="card"><p>Desde el <b>19 de diciembre</b> tienes hobby martes y viernes en la noche, y el sábado en la tarde. Inglés: lunes, jueves y sábado.</p></div>';
+    HOBBIES.forEach(function(x){h+='<div class="card"><h2>'+x.i+' '+esc(x.n)+'</h2><ul class="clean">';x.ideas.forEach(function(i){h+='<li>'+esc(i)+'</li>'});h+='</ul></div>'});
+  }
+  return h;
+}
+function idea(){var all=PAREJA.casa.concat(PAREJA.fuera,PAREJA.intermedio);document.getElementById('idea').textContent=all[Math.floor(Math.random()*all.length)]}
+
+function vMas(){
+  setHead('Más','Progreso, finanzas, hogar y alertas');
+  var h=tabs('mas',[['progreso','📈 Progreso'],['alertas','🔔 Alertas'],['finanzas','💰 Finanzas'],['hogar','🏠 Hogar'],['areas','🧭 12 áreas'],['respaldo','💾 Respaldo']]),s=sub.mas;
+  if(s==='progreso'){
+    var ws=S.weights.slice().sort(function(a,b){return a.d<b.d?-1:1});var first=ws[0],last=ws[ws.length-1];
+    var kg=last?last.kg:'--',imc=last?(kg/(1.63*1.63)).toFixed(1):'--';
+    h+='<div class="card"><h2>Peso</h2><div class="row" style="justify-content:space-between"><div><div class="big">'+kg+' kg</div><div class="mute">IMC '+imc+'</div></div><div style="text-align:right"><div class="big" style="color:var(--ok)">'+(first?(first.kg-kg).toFixed(1):'0')+'</div><div class="mute">kg bajados</div></div></div>';
+    h+='<div class="row" style="margin-top:10px"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="Peso de hoy (kg)"><button class="btn primary" onclick="addKg()">Guardar</button></div><p class="mute">Pésate una vez por semana, el mismo día, en ayunas. Primera meta: 5 % menos (unos 5 kg). Cada 5 kg, una recompensa.</p>';
+    if(ws.length){h+='<ul class="clean">';ws.slice().reverse().slice(0,10).forEach(function(x){h+='<li>'+longDate(x.d)+' · <b>'+x.kg+' kg</b></li>'});h+='</ul>'}
+    h+='</div>';
+  } else if(s==='alertas'){
+    h+='<div class="card"><h2>🔔 Alertas en tu iPhone</h2><p>Para que las alertas suenen aunque la app esté cerrada, cárgalas en el Calendario del iPhone:</p><ol><li>Elige cuántos días y qué tipos.</li><li>Toca <b>Descargar alertas</b>.</li><li>iPhone te muestra los eventos: toca <b>Agregar todo</b>.</li><li>Repite cada mes, o cuando cambie tu horario.</li></ol>';
+    h+='<label class="mute">Días</label><select id="ndays"><option value="14">14 días</option><option value="31" selected>31 días</option><option value="60">60 días</option></select><p class="mute" style="margin-bottom:4px">Tipos de alerta</p>';
+    for(var c in CATS)h+='<label class="chkrow"><input type="checkbox" class="cat" value="'+c+'" style="width:auto" '+(['trabajo'].indexOf(c)<0?'checked':'')+'> '+CATS[c].i+' '+CATS[c].n+'</label>';
+    h+='<button class="btn primary block" onclick="exportIcs()">Descargar alertas</button><div class="warn">Consejo: crea en Calendario un calendario llamado "Mi vida" y elígelo al agregar; así puedes borrarlos todos de una vez si cambias el plan.</div></div>';
+  } else if(s==='finanzas'){
+    h+='<div class="card"><h2>Revisión del domingo</h2><p class="mute">Semana del '+longDate(weekKey())+'</p>'+checklist('fin-'+weekKey(),FINANZAS)+'</div><div class="card"><h2>Quincena (15 y 30)</h2><ul class="clean"><li>1. Ahorro primero (aunque sea 5–10 %)</li><li>2. Pagos fijos</li><li>3. Comida de las 2 semanas</li><li>4. Transporte</li><li>5. Salidas y gustos</li><li>Un fin de semana de quincena al mes: visita a familia o amigos.</li></ul></div>';
+  } else if(s==='hogar'){
+    h+='<div class="card"><h2>Todos los días</h2>'+checklist('hogar-d-'+today,HOGAR.diario)+'</div><div class="card"><h2>Este fin de semana</h2>'+checklist('hogar-s-'+weekKey(),HOGAR.semanal)+'</div><div class="card"><h2>Limpieza profunda (cada 3 meses)</h2><p class="mute">Marzo, junio, septiembre y diciembre, el primer sábado.</p>'+checklist('hogar-p-'+today.slice(0,4)+'-'+Math.floor(parse(today).getMonth()/3),HOGAR.profunda)+'</div>';
+  } else if(s==='areas'){
+    h+='<div class="card"><h2>Las 12 áreas de tu vida</h2><p class="mute">Cómo las cubre tu plan.</p><ul class="clean">';AREAS.forEach(function(a,i){h+='<li><b>'+(i+1)+'. '+esc(a[0])+'</b><div class="mute">'+esc(a[1])+'</div></li>'});h+='</ul></div>';
+  } else {
+    h+='<div class="card"><h2>Respaldo</h2><p class="mute">Tus datos viven solo en este iPhone. Copia el respaldo de vez en cuando y guárdalo en Notas.</p><button class="btn block" onclick="backup()">Copiar respaldo</button><textarea id="bk" style="width:100%;height:90px;margin-top:8px;border:1px solid var(--line);border-radius:10px" placeholder="Pega aquí un respaldo para restaurarlo"></textarea><button class="btn block" onclick="restore()">Restaurar respaldo</button></div>';
+  }
+  return h;
+}
+function addKg(){var v=parseFloat(document.getElementById('kg').value);if(!v)return;S.weights=S.weights.filter(function(x){return x.d!==today});S.weights.push({d:today,kg:v});save();render()}
+function backup(){var t=JSON.stringify(S);document.getElementById('bk').value=t;if(navigator.clipboard)navigator.clipboard.writeText(t)}
+function restore(){try{var o=JSON.parse(document.getElementById('bk').value);if(o&&o.done){S=o;save();render()}}catch(e){alert('Respaldo no válido')}}
+
+function icsDate(ds,h){var H=Math.floor(h),M=Math.round((h-H)*60);return ds.replace(/-/g,'')+'T'+pad(H)+pad(M)+'00'}
+function exportIcs(){
+  var n=+document.getElementById('ndays').value,cats=[].slice.call(document.querySelectorAll('.cat:checked')).map(function(x){return x.value});
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MiNuevaVida//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Mi vida'],stamp=icsDate(today,0)+'Z',start=parse(today);
+  for(var i=0;i<n;i++){var ds=iso(addDays(start,i));dayPlan(ds).forEach(function(e){if(cats.indexOf(e.cat)<0||!e.alert)return;
+    L.push('BEGIN:VEVENT','UID:'+ds+'-'+e.id+'@mivida','DTSTAMP:'+stamp,'DTSTART:'+icsDate(ds,e.t),'DTEND:'+icsDate(ds,e.end||e.t+0.25),'SUMMARY:'+(CATS[e.cat].i+' '+e.title).replace(/[,;]/g,'\\$&'));
+    if(e.note)L.push('DESCRIPTION:'+e.note.replace(/[,;]/g,'\\$&'));
+    if(e.alert)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e.title.replace(/[,;]/g,'\\$&'),'TRIGGER:-PT0M','END:VALARM');
+    L.push('END:VEVENT')})}
+  L.push('END:VCALENDAR');
+  var blob=new Blob([L.join('\r\n')],{type:'text/calendar'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-vida-alertas.ics';document.body.appendChild(a);a.click();a.remove();
+}
+
+function show(v){view=v;calMonth=null;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.v===v)});render();window.scrollTo(0,0)}
+function render(){document.getElementById('main').innerHTML={hoy:vHoy,cal:vCal,hab:vHab,plan:vPlan,mas:vMas}[view]()}
+[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){if(b.dataset.v==='hoy')cur=today;show(b.dataset.v)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){var t=iso(new Date());if(t!==today){today=t;cur=t}render()}});
+if(today<START)cur=START;
+render();
+if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
