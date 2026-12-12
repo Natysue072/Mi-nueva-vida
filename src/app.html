@@ -134,23 +134,34 @@ function vCal(){
 }
 function cm(n){var b=calMonth||parse(cur);calMonth=new Date(b.getFullYear(),b.getMonth()+n,1);render()}
 
+var habDay=null, habMonth=null;
+function habCount(ds){var hh=S.hab[ds]||{},c=0;for(var k in hh)if(hh[k])c++;return c}
 function vHab(){
-  setHead('Hábitos','Marca lo que lograste hoy');var w=weekNum(today),h=S.hab[today]||{},n=0,tot=0;
+  var hd=habDay||today; if(hd>today)hd=today;
+  setHead('Hábitos',hd===today?'Marca lo que lograste hoy':'Editando '+longDate(hd));
+  var w=weekNum(hd),h=S.hab[hd]||{};
   var hb=HABITS.filter(function(x){return !x.from||w>=x.from});
-  var s='<div class="card"><div class="row" style="justify-content:space-between"><div><div class="big">🔥 '+habitStreak()+'</div><div class="mute">días seguidos con 4+ hábitos</div></div><div style="text-align:right"><div class="big">⭐ '+points()+'</div><div class="mute">puntos</div></div></div></div><div class="card"><h2>Hoy</h2>';
-  hb.forEach(function(x){tot++;if(h[x.id])n++;s+='<div class="chkrow"><div class="chk'+(h[x.id]?' on':'')+'" onclick="th(\''+x.id+'\')">✓</div><div>'+x.i+' '+esc(x.t)+'</div></div>'});
+  var s='<div class="card"><div class="row" style="justify-content:space-between"><div><div class="big">🔥 '+habitStreak()+'</div><div class="mute">días seguidos con 4+ hábitos</div></div><div style="text-align:right"><div class="big">⭐ '+points()+'</div><div class="mute">puntos</div></div></div></div>';
+  // calendario de hábitos
+  var base=habMonth||parse(hd),y=base.getFullYear(),m=base.getMonth();
+  s+='<div class="card"><div class="daynav" style="margin-bottom:6px"><button onclick="hm2(-1)">‹</button><b>'+MESES[m].replace(/^./,function(c){return c.toUpperCase()})+' '+y+'</b><button onclick="hm2(1)">›</button></div><div class="cal">';
+  ['L','M','M','J','V','S','D'].forEach(function(x){s+='<div class="h">'+x+'</div>'});
+  var first=new Date(y,m,1),off=(first.getDay()+6)%7,d=addDays(first,-off);
+  for(var i=0;i<42;i++){var ds=iso(d),c=habCount(ds),fut=ds>today,pre=ds<START;
+    s+='<div class="d'+(d.getMonth()!==m||fut||pre?' o':'')+(ds===hd?' t':'')+'" '+(fut||pre?'':'onclick="habDay=\''+ds+'\';render()"')+'>'+d.getDate()+'<small>'+(fut||pre?'&nbsp;':(c>=4?'🌸':c>0?'🌱':'·'))+'</small><small>'+(fut||pre||!c?'&nbsp;':c)+'</small></div>';d=addDays(d,1)}
+  s+='</div><p class="mute">🌸 = 4 o más hábitos (cuenta para la racha). Toca un día pasado para marcar lo que sí hiciste.</p></div>';
+  s+='<div class="card"><h2>'+(hd===today?'Hoy':longDate(hd).replace(/^./,function(c){return c.toUpperCase()}))+'</h2>';
+  if(hd!==today)s+='<button class="btn block" style="margin:0 0 8px" onclick="habDay=null;habMonth=null;render()">Volver a hoy</button>';
+  hb.forEach(function(x){s+='<div class="chkrow"><div class="chk'+(h[x.id]?' on':'')+'" onclick="th(\''+x.id+'\')">✓</div><div>'+x.i+' '+esc(x.t)+'</div></div>'});
   s+='</div>';
-  // semana
-  s+='<div class="card"><h2>Últimos 7 días</h2><div class="cal">';
-  for(var i=6;i>=0;i--){var ds=iso(addDays(new Date(),-i)),hh=S.hab[ds]||{},c=0;for(var k in hh)if(hh[k])c++;s+='<div class="d"><small>'+DIAS[parse(ds).getDay()].slice(0,3)+'</small>'+(c>=4?'🌸':c>0?'🌱':'·')+'<small>'+c+'</small></div>'}
-  s+='</div></div>';
   var p=points(),next=REWARDS.filter(function(r){return r.p>p})[0];
   s+='<div class="card"><h2>🎁 Recompensas</h2>';
   if(next)s+='<p>Te faltan <b>'+(next.p-p)+'</b> puntos para: <b>'+esc(next.t)+'</b></p><div class="prog"><i style="width:'+Math.min(100,p/next.p*100)+'%"></i></div>';
   s+='<ul class="clean" style="margin-top:8px">';REWARDS.forEach(function(r){s+='<li>'+(p>=r.p?'✅':'🔒')+' '+r.p+' pts · '+esc(r.t)+'</li>'});
   return s+'</ul><p class="mute">Cada hábito o actividad marcada suma 1 punto. Las recompensas nunca son comida dulce 😉</p></div>';
 }
-function th(id){S.hab[today]=S.hab[today]||{};S.hab[today][id]=!S.hab[today][id];save();render()}
+function hm2(n){var b=habMonth||parse(habDay||today);habMonth=new Date(b.getFullYear(),b.getMonth()+n,1);render()}
+function th(id){var hd=habDay||today;S.hab[hd]=S.hab[hd]||{};S.hab[hd][id]=!S.hab[hd][id];save();render()}
 
 function ck(key,item){S.checks[key]=S.checks[key]||{};S.checks[key][item]=!S.checks[key][item];save();render()}
 function checklist(key,items){var c=S.checks[key]||{},h='';items.forEach(function(x,i){h+='<div class="chkrow"><div class="chk'+(c[i]?' on':'')+'" onclick="ck(\''+key+'\','+i+')">✓</div><div>'+esc(x)+'</div></div>'});return h}
@@ -233,7 +244,7 @@ function exportIcs(){
 
 function show(v){view=v;calMonth=null;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.v===v)});render();window.scrollTo(0,0)}
 function render(){document.getElementById('main').innerHTML={hoy:vHoy,cal:vCal,hab:vHab,plan:vPlan,mas:vMas}[view]()}
-[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){if(b.dataset.v==='hoy')cur=today;show(b.dataset.v)}});
+[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){if(b.dataset.v==='hoy')cur=today;if(b.dataset.v==='hab'){habDay=null;habMonth=null}show(b.dataset.v)}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){var t=iso(new Date());if(t!==today){today=t;cur=t}render()}});
 if(today<START)cur=START;
 render();

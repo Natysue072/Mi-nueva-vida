@@ -41,6 +41,8 @@ var EX_PLAN = [
 ];
 function exFor(w){for(var i=0;i<EX_PLAN.length;i++){var p=EX_PLAN[i];if(w>=p.weeks[0]&&w<=p.weeks[1])return p}return EX_PLAN[0]}
 
+var RECREO = ['Pintar 🎨','Rompecabezas 🧩','Crucigrama o sudoku 🔢','Canto con YouTube 🎤','Leer por placer 📖','Película en casa con tu esposo 🎬','Juego de mesa o cartas con tu esposo 🃏','Caminar a una cafetería o parque cerca ☕'];
+function recreo(ds,k){var n=Math.floor(parse(ds)/864e5)+k;return RECREO[((n%RECREO.length)+RECREO.length)%RECREO.length]}
 function firstSatOfMonth(y,m){var d=new Date(y,m,1);while(d.getDay()!==6)d=addDays(d,1);return iso(d)}
 function firstSatAfterPay(ds){ // sábado de quincena del mes: primer sábado desde el día 15
   var d=parse(ds); var x=new Date(d.getFullYear(),d.getMonth(),PAYDAYS[0]); while(x.getDay()!==6)x=addDays(x,1); return iso(x);
@@ -123,9 +125,14 @@ function dayPlan(ds){
     if (hob) add('ingles',11.25,12.25,'Open English (1 h)','estudio','');
     add('almuerzo',12.5,13.25,'Almuerzo','comida','');
     add('mealprep',14,16,'Compras + preparar comida de la semana','comida','Usa la lista de compras de la app. Cocina proteínas, arroz/granos y corta verduras.');
-    if (ds===firstSatAfterPay(ds)) add('familia',16.5,20,'Visita a familia o amigos (quincena)','familia','Mamá, papá o amigos. Ya cobraste: puedes salir tranquila.');
-    else if (hob) add('hobby',16.5,18.5,'Hobby o cafetería nueva ☕','ocio','Pintar, rompecabezas, crucigrama o conocer una cafetería cerca.');
-    if (ds!==firstSatAfterPay(ds)) add('cena',19,19.75,'Cena','comida','');
+    if (!hob) add('repaso',11.25,12.25,'Repaso de la U (recta final)','estudio','',false);
+    var fam = ds===firstSatAfterPay(ds);
+    if (fam) add('familia',16.5,20,'Visita a familia o amigos (quincena)','familia','Mamá, papá o amigos. Ya cobraste: puedes salir tranquila.');
+    else {
+      add('hobby',16.5,18.5,'Recreación: '+recreo(ds,0),'ocio','O conoce una cafetería nueva. Tiempo para ti.');
+      add('cena',19,19.75,'Cena','comida','');
+      add('recreo-noche',20,21.25,'Noche divertida: '+recreo(ds,3),'ocio','Sin trabajo ni pendientes. Disfruta.');
+    }
   }
   if (dow===0){
     if (sundayChurch){
@@ -133,9 +140,11 @@ function dayPlan(ds){
       add('iglesia',10,13,'Culto','fe','');
       add('pareja-domingo',13.5,17,'Tiempo en pareja 💛','pareja','Almuerzo juntos y una actividad de la sección Pareja.');
     } else {
+      add('almuerzo',12.5,13.25,'Almuerzo','comida','');
       add('pareja-domingo',14,17,'Tiempo en pareja 💛','pareja','Hoy trabajas: aprovechen la tarde.');
     }
     add('finanzas',17.5,18.5,'Finanzas: presupuesto de la semana','finanzas','Revisa gastos, ordena pagos y define el presupuesto de la próxima semana.');
+    add('recreo-domingo',18.75,19.75,'Rato libre: '+recreo(ds,5),'ocio','Cena ligera y algo que disfrutes.');
     add('lectura',20,20.33,'Lectura 20 min','estudio','',false);
     add('planear',20.5,20.75,'Revisar la semana en la app','salud','Mira tu calendario y prepara la ropa del lunes.',false);
   }
@@ -146,7 +155,7 @@ function dayPlan(ds){
   if (w>=2) rutina='Desmaquillarme y bañarme';
   if (w>=3) rutina+=' + 3 min de papada';
   add('noche-cuidado',nightStart,nightStart+0.4,rutina,'autocuidado','Deja el desmaquillante junto al lavamanos: así no hay excusa.');
-  if (w>=4 && dow===0) add('mascarilla',19,19.33,'Mascarilla facial','autocuidado','Mientras lees o ves algo.',false);
+  if (w>=4 && dow===0) add('mascarilla',20.75,21.08,'Mascarilla facial','autocuidado','Mientras lees o ves algo.',false);
   if (w>=5 && dow===6 && w%2===1) add('depilacion',18.5,19,'Depilar piernas','autocuidado','',false);
   if (w>=6 && dow===0 && d.getDate()<=7) add('pedicure',16,17,'Pedicure en casa','autocuidado','Remojar, limar, hidratar y pintar.',false);
   var sleep = weekend?23:22;
