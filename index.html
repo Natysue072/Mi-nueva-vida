@@ -388,13 +388,47 @@ var DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var KEY='naty-app-v1';
 var S=JSON.parse(localStorage.getItem(KEY)||'{}');
-['done','hab','checks'].forEach(function(k){S[k]=S[k]||{}});S.weights=S.weights||[];
+['done','hab','checks','steps'].forEach(function(k){S[k]=S[k]||{}});S.weights=S.weights||[];
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 var today=iso(new Date());
 var cur=today, view='hoy', sub={plan:'ejercicio',mas:'progreso'}, calMonth=null;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function longDate(ds){var d=parse(ds);return DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]}
 function points(){var p=0;for(var d in S.hab)for(var k in S.hab[d])if(S.hab[d][k])p++;for(var d2 in S.done)for(var k2 in S.done[d2])if(S.done[d2][k2])p++;return p}
+// ---- Pasos ----
+var STEP_START='2026-12-12', stepMsg='';
+function stepDays(ds){return Math.round((parse(ds)-parse(STEP_START))/864e5)}
+function stepGoal(ds){if(ds<STEP_START)return 0;return Math.min(7000,2000+500*Math.floor(stepDays(ds)/15))}
+function nextGoal(ds){var g=stepGoal(ds);if(!g||g>=7000)return null;return{d:iso(addDays(parse(STEP_START),(Math.floor(stepDays(ds)/15)+1)*15)),g:g+500}}
+function parseSteps(t){var m=String(t||'').match(/\d[\d.,\s]*/);if(!m)return null;var s=m[0].replace(/\s/g,'').replace(/[.,]$/,'');
+  var last=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));if(last>=0&&s.length-last-1!==3)s=s.slice(0,last);
+  var n=parseInt(s.replace(/[.,]/g,''),10);return isNaN(n)||n>200000?null:n}
+function setSteps(ds,n){if(n==null||n<0)return false;S.steps[ds]=n;var g=stepGoal(ds);S.hab[ds]=S.hab[ds]||{};
+  if(g&&n>=g){S.hab[ds].mover=true;stepMsg='🎉 ¡Meta cumplida! '+n+' pasos. Marqué "Caminé" por ti.'}else stepMsg='👟 Guardé '+n+' pasos.'+(g?' Te faltan '+(g-n)+' para tu meta.':'');save();return true}
+function kSteps(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':String(n)}
+function pasteSteps(){var ds=habDay||today;if(!navigator.clipboard||!navigator.clipboard.readText){stepMsg='Tu teléfono no dejó leer lo copiado. Escribe los pasos a mano.';render();return}
+  navigator.clipboard.readText().then(function(t){var n=parseSteps(t);if(n==null)stepMsg='No encontré un número de pasos en lo copiado. Corre el Atajo otra vez o escríbelos a mano.';else setSteps(ds,n);render()}).catch(function(){stepMsg='No pude leer lo copiado. Escribe los pasos a mano.';render()})}
+function saveStepsInput(){var n=parseSteps(document.getElementById('stp').value);if(n==null)return;setSteps(habDay||today,n);render()}
+function stepsCard(ds){
+  var g=stepGoal(ds),n=S.steps[ds],nx=nextGoal(ds),hoy=ds===today;
+  var s='<div class="card"><h2>👟 Pasos '+(hoy?'de hoy':'del '+longDate(ds))+'</h2>';
+  if(!g)return s+'<p class="mute">El conteo de pasos empezó el sábado 12 de diciembre.</p></div>';
+  s+='<div class="row" style="justify-content:space-between;align-items:flex-end"><div class="big">'+(n==null?'—':n)+'</div><div class="mute" style="text-align:right">meta '+g+'</div></div>';
+  s+='<div class="prog" style="margin-top:6px"><i style="width:'+(n?Math.min(100,n/g*100):0)+'%;'+(n>=g?'background:var(--ok)':'')+'"></i></div>';
+  if(stepMsg){s+='<p style="font-weight:600">'+esc(stepMsg)+'</p>';stepMsg=''}
+  else if(n!=null)s+='<p class="mute">'+(n>=g?'✅ Meta cumplida. ¡Bien hecho!':'Te faltan '+(g-n)+' pasos. Cada pasito cuenta.')+'</p>';
+  s+='<button class="btn primary block" onclick="pasteSteps()">📋 Pegar pasos del Atajo</button>';
+  s+='<div class="row" style="margin-top:8px"><input id="stp" type="number" inputmode="numeric" placeholder="O escríbelos a mano"><button class="btn" onclick="saveStepsInput()">Guardar</button></div>';
+  s+='<p class="mute">Tu meta es '+g+' pasos'+(nx?' hasta el '+longDate(iso(addDays(parse(nx.d),-1)))+'. El '+longDate(nx.d)+' sube a '+nx.g+'.':'. ¡Llegaste al tope!')+' Sube 500 cada 15 días hasta 7000.</p>';
+  s+='<details><summary>Cómo crear el Atajo (una sola vez)</summary><ol class="mute" style="padding-left:18px">'+
+    '<li>Abre la app <b>Atajos</b> y toca <b>+</b>. Nómbralo <b>Mis pasos</b>.</li>'+
+    '<li>Agrega <b>Buscar muestras de salud</b>. Tipo: <b>Pasos</b>. Agrega el filtro <b>Fecha de inicio · es hoy</b>.</li>'+
+    '<li>Agrega <b>Calcular estadísticas</b> y elige <b>Suma</b>.</li>'+
+    '<li>Agrega <b>Copiar al portapapeles</b>.</li>'+
+    '<li>Agrega <b>Mostrar notificación</b> y escribe: Hoy llevas (Estadísticas) pasos. Abre Mi vida y toca Pegar.</li>'+
+    '<li>Tócalo una vez y dale permiso a Salud.</li></ol></details>';
+  return s+'</div>';
+}
 function setHead(t,s){document.getElementById('ht').textContent=t;document.getElementById('hs').textContent=s||''}
 function tipFor(ds){var n=Math.floor(parse(ds)/864e5);return TIPS[((n%TIPS.length)+TIPS.length)%TIPS.length]}
 function habitStreak(){var n=0,d=new Date();var key=iso(d);var c=function(k){var h=S.hab[k]||{};var t=0;for(var x in h)if(h[x])t++;return t>=4};if(!c(key))d=addDays(d,-1);while(c(iso(d))){n++;d=addDays(d,-1)}return n}
@@ -408,6 +442,7 @@ function vHoy(){
   var h='<div class="daynav"><button onclick="go(-1)">‹</button><button onclick="cur=today;render()">Hoy</button><button onclick="go(1)">›</button></div>';
   h+='<div class="tip">💡 '+esc(tipFor(cur))+'</div>';
   h+='<div class="card"><div class="row" style="justify-content:space-between"><b>'+nd+' de '+ev.length+' hechas</b><span class="mute">⭐ '+points()+' puntos</span></div><div class="prog" style="margin-top:8px"><i style="width:'+(ev.length?nd/ev.length*100:0)+'%"></i></div>';
+  if(cur>=STEP_START&&cur<=today){var sn=S.steps[cur],sg=stepGoal(cur);h+='<div class="row" style="justify-content:space-between;margin-top:10px" onclick="habDay=\''+cur+'\';habMonth=null;show(\'hab\')"><span>👟 '+(sn==null?'Sin pasos aún':sn+' de '+sg+' pasos')+(sn>=sg?' ✅':'')+'</span><span class="mute">'+(sn==null?'Agregar ›':'Ver ›')+'</span></div>'}
   if(sh.estimated)h+='<div class="warn">Horario de trabajo estimado. Cuando tengas el de este mes, pásamelo y lo actualizo.</div>';
   h+='</div><div class="card">';
   ev.forEach(function(e){var c=CATS[e.cat]||{c:'#999',i:''};
@@ -443,14 +478,16 @@ function vHab(){
   var w=weekNum(hd),h=S.hab[hd]||{};
   var hb=HABITS.filter(function(x){return !x.from||w>=x.from});
   var s='<div class="card"><div class="row" style="justify-content:space-between"><div><div class="big">🔥 '+habitStreak()+'</div><div class="mute">días seguidos con 4+ hábitos</div></div><div style="text-align:right"><div class="big">⭐ '+points()+'</div><div class="mute">puntos</div></div></div></div>';
+  s+=stepsCard(hd);
   // calendario de hábitos
   var base=habMonth||parse(hd),y=base.getFullYear(),m=base.getMonth();
   s+='<div class="card"><div class="daynav" style="margin-bottom:6px"><button onclick="hm2(-1)">‹</button><b>'+MESES[m].replace(/^./,function(c){return c.toUpperCase()})+' '+y+'</b><button onclick="hm2(1)">›</button></div><div class="cal">';
   ['L','M','M','J','V','S','D'].forEach(function(x){s+='<div class="h">'+x+'</div>'});
   var first=new Date(y,m,1),off=(first.getDay()+6)%7,d=addDays(first,-off);
   for(var i=0;i<42;i++){var ds=iso(d),c=habCount(ds),fut=ds>today,pre=ds<START;
-    s+='<div class="d'+(d.getMonth()!==m||fut||pre?' o':'')+(ds===hd?' t':'')+'" '+(fut||pre?'':'onclick="habDay=\''+ds+'\';render()"')+'>'+d.getDate()+'<small>'+(fut||pre?'&nbsp;':(c>=4?'🌸':c>0?'🌱':'·'))+'</small><small>'+(fut||pre||!c?'&nbsp;':c)+'</small></div>';d=addDays(d,1)}
-  s+='</div><p class="mute">🌸 = 4 o más hábitos (cuenta para la racha). Toca un día pasado para marcar lo que sí hiciste.</p></div>';
+    var sn=S.steps[ds];
+    s+='<div class="d'+(d.getMonth()!==m||fut||pre?' o':'')+(ds===hd?' t':'')+'" '+(fut||pre?'':'onclick="habDay=\''+ds+'\';render()"')+'>'+d.getDate()+'<small>'+(fut||pre?'&nbsp;':(c>=4?'🌸':c>0?'🌱':'·'))+'</small><small>'+(fut||pre||!c?'&nbsp;':c)+'</small><small style="'+(sn!=null&&sn>=stepGoal(ds)?'color:var(--ok);font-weight:600':'')+'">'+(sn==null||fut?'&nbsp;':'👟'+kSteps(sn))+'</small></div>';d=addDays(d,1)}
+  s+='</div><p class="mute">🌸 = 4 o más hábitos (cuenta para la racha). 👟 = pasos del día (en verde si llegaste a la meta). Toca un día pasado para marcar lo que sí hiciste.</p></div>';
   s+='<div class="card"><h2>'+(hd===today?'Hoy':longDate(hd).replace(/^./,function(c){return c.toUpperCase()}))+'</h2>';
   if(hd!==today)s+='<button class="btn block" style="margin:0 0 8px" onclick="habDay=null;habMonth=null;render()">Volver a hoy</button>';
   hb.forEach(function(x){s+='<div class="chkrow"><div class="chk'+(h[x.id]?' on':'')+'" onclick="th(\''+x.id+'\')">✓</div><div>'+x.i+' '+esc(x.t)+'</div></div>'});
@@ -545,7 +582,9 @@ function render(){document.getElementById('main').innerHTML={hoy:vHoy,cal:vCal,h
 [].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){if(b.dataset.v==='hoy')cur=today;if(b.dataset.v==='hab'){habDay=null;habMonth=null}show(b.dataset.v)}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){var t=iso(new Date());if(t!==today){today=t;cur=t}render()}});
 if(today<START)cur=START;
-render();
+(function(){try{var q=new URLSearchParams(location.search);if(!q.has('pasos'))return;var f=q.get('fecha');if(!/^\d{4}-\d{2}-\d{2}$/.test(f||'')||f>today)f=today;
+  if(setSteps(f,parseSteps(q.get('pasos')))){view='hab';habDay=f}history.replaceState(null,'',location.pathname)}catch(e){}})();
+show(view);
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
