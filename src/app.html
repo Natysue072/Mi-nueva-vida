@@ -243,8 +243,8 @@ function vMas(){
     var ws=S.weights.slice().sort(function(a,b){return a.d<b.d?-1:1});var first=ws[0],last=ws[ws.length-1];
     var kg=last?last.kg:'--',imc=last?(kg/(1.63*1.63)).toFixed(1):'--';
     h+='<div class="card"><h2>Peso</h2><div class="row" style="justify-content:space-between"><div><div class="big">'+kg+' kg</div><div class="mute">IMC '+imc+'</div></div><div style="text-align:right"><div class="big" style="color:var(--ok)">'+(first?(first.kg-kg).toFixed(1):'0')+'</div><div class="mute">kg bajados</div></div></div>';
-    h+='<div class="row" style="margin-top:10px"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="Peso de hoy (kg)"><button class="btn primary" onclick="addKg()">Guardar</button></div><p class="mute">Pésate una vez por semana, el mismo día, en ayunas. Primera meta: 5 % menos (unos 5 kg). Cada 5 kg, una recompensa.</p>';
-    if(ws.length){h+='<ul class="clean">';ws.slice().reverse().slice(0,10).forEach(function(x){h+='<li>'+longDate(x.d)+' · <b>'+x.kg+' kg</b></li>'});h+='</ul>'}
+    h+='<div class="row" style="margin-top:10px"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="Peso (kg)"><input id="kgd" type="date" value="'+today+'" max="'+today+'" style="width:auto"><button class="btn primary" onclick="addKg()">Guardar</button></div><p class="mute">Pésate una vez por semana, el mismo día, en ayunas. Primera meta: 5 % menos (unos 5 kg). Cada 5 kg, una recompensa.</p>';
+    if(ws.length){h+='<ul class="clean">';ws.slice().reverse().forEach(function(x){h+='<li class="row" style="justify-content:space-between"><span><b>'+x.kg+' kg</b></span><input type="date" value="'+x.d+'" max="'+today+'" style="width:auto" onchange="moveKg(\''+x.d+'\',this.value)"><button class="btn" onclick="delKg(\''+x.d+'\')" aria-label="Borrar">✕</button></li>'});h+='</ul><p class="mute">Toca la fecha de un registro para corregirla.</p><ul>';h+='</ul>'}
     h+='</div>';
   } else if(s==='alertas'){
     h+='<div class="card"><h2>🔔 Alertas en tu iPhone</h2><p>Suscríbete una sola vez y las alertas se actualizan solas cuando cambie tu plan:</p><a class="btn primary block" style="text-align:center;text-decoration:none" href="webcal://natysue072.github.io/Mi-nueva-vida/alertas.ics">Suscribirme al calendario</a><ol><li>Toca el botón y luego <b>Suscribirse</b>.</li><li>Toca <b>Agregar</b> (arriba a la derecha).</li><li>Si no suenan: Ajustes › Calendario › Cuentas › Calendarios suscritos › Mi vida, y desactiva <b>Eliminar alertas</b>.</li></ol><p class="mute">Si el botón no abre nada, abre esta app en Safari y tócalo ahí.</p></div>';
@@ -259,7 +259,9 @@ function vMas(){
   }
   return h;
 }
-function addKg(){var v=parseFloat(document.getElementById('kg').value);if(!v)return;S.weights=S.weights.filter(function(x){return x.d!==today});S.weights.push({d:today,kg:v});save();render()}
+function addKg(){var v=parseFloat(document.getElementById('kg').value),d=document.getElementById('kgd').value||today;if(!v)return;S.weights=S.weights.filter(function(x){return x.d!==d});S.weights.push({d:d,kg:v});save();render()}
+function moveKg(from,to){if(!to||to===from)return;var e=S.weights.filter(function(x){return x.d===from})[0];if(!e)return;S.weights=S.weights.filter(function(x){return x.d!==to&&x.d!==from});e.d=to;S.weights.push(e);save();render()}
+function delKg(d){if(!confirm('¿Borrar este registro?'))return;S.weights=S.weights.filter(function(x){return x.d!==d});save();render()}
 function backup(){var t=JSON.stringify(S);document.getElementById('bk').value=t;if(navigator.clipboard)navigator.clipboard.writeText(t)}
 function restore(){try{var o=JSON.parse(document.getElementById('bk').value);if(o&&o.done){S=o;save();render()}}catch(e){alert('Respaldo no válido')}}
 
